@@ -109,6 +109,22 @@ document.addEventListener("DOMContentLoaded", () => {
       .catch((err) => { viewerReady = null; throw err; }); // allow a retry
     return viewerReady;
   };
+  // The viewer's three.js needs WebGL 2. Where it is off (blocked GPU
+  // drivers, locked-down or remote desktops), offer no 3D controls at all
+  // rather than a blank box. Checked once, only on pages with models.
+  let webgl = null;
+  const hasWebGL = () => {
+    if (webgl === null) {
+      try {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        webgl = Boolean(gl);
+        if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch (e) {
+        webgl = false;
+      }
+    }
+    return webgl;
+  };
   const HINT = "Drag to rotate";
   const ZOOM_HINT = window.matchMedia("(pointer: coarse)").matches ? "pinch to zoom" : "scroll to zoom";
   const makeViewer = (img, { zoom }) => {
@@ -142,6 +158,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const img = stage.querySelector("img[data-model]");
     const btn = stage.querySelector(".model-load");
     if (!img || !btn) return;
+    if (!hasWebGL()) { // the still stays, with nothing to click
+      btn.remove();
+      img.style.cursor = "auto";
+      return;
+    }
     const label = btn.innerHTML;
     const start = async () => {
       if (btn.disabled) return;
@@ -200,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
         img.alt + (viewer ? ` · ${HINT}, ${ZOOM_HINT}` : "");
     };
     const syncToggle = () => {
-      lb3D.hidden = !group[index]?.dataset.model;
+      lb3D.hidden = !group[index]?.dataset.model || !hasWebGL();
       lb3D.setAttribute("aria-pressed", String(Boolean(viewer)));
       lb3D.textContent = viewer ? "Image" : "3D view";
     };
@@ -310,7 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       // The lead figure of a card gets a chip when it has a model.
       const lead = box.querySelector(":scope > img[data-model]");
-      if (lead) {
+      if (lead && hasWebGL()) {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "model-chip mono";
