@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OpenTTV: Open Cold Plate Test Vehicle | Abhinav Singh</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="logo-as.png" type="image/png" />
+  <meta name="description" content="OpenTTV: an open-hardware copper thermal test vehicle for liquid cold plates, following the OCP single-phase test method. 3D models, the machining drawing, how the heat-flow measurement works, and the build log.">
+  <meta name="author" content="Abhinav Singh">
+  <meta property="og:title" content="OpenTTV | Abhinav Singh" />
+  <meta property="og:description" content="An open-hardware thermal test vehicle for liquid cold plates, following the Open Compute Project's single-phase test method." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://abhinavsingh1176.github.io/abhinav-portfolio/openttv.html" />
+  <meta property="og:image" content="https://abhinavsingh1176.github.io/abhinav-portfolio/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://abhinavsingh1176.github.io/abhinav-portfolio/openttv.html" />
+
+  <!-- Theme before first paint (see index.html). -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      t = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", t);
+      var m = document.createElement("meta");
+      m.name = "theme-color";
+      m.content = t === "dark" ? "#0f1113" : "#f7f6f2";
+      document.head.appendChild(m);
+    })();
+  </script>
+  <link rel="preload" href="fonts/archivo-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="nav-name" href="index.html" aria-label="Abhinav Singh, back to portfolio">
+      <span class="nav-mark" aria-hidden="true">AS</span>
+      Abhinav Singh
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#work">Work</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <a class="nav-resume" href="Abhinav_Singh_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span data-theme-icon aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="otv-title">
+      <div class="sheet">
+        <p class="kicker mono"><a href="index.html#work">← Back to work</a></p>
+        <h1 id="otv-title" class="page-title">OpenTTV</h1>
+        <p class="hero-lede">
+          An open-hardware thermal test vehicle for liquid cold plates,
+          following the Open Compute Project's single-phase test method.
+        </p>
+        <p class="hero-sub">
+          Liquid cold plates now cool AI accelerators, but the same plate can
+          measure up to a third differently from one lab to the next. The spread
+          comes from choices labs rarely report: the heat source, how its surface
+          temperature is measured, the thermal paste, and the clamp pressure.
+          OpenTTV is a documented, low-cost copper test vehicle and rig that anyone
+          can build, validated against a published cold plate.
+        </p>
+        <div class="title-block" role="list">
+          <div role="listitem"><span>Doc</span><strong>OTV-001</strong></div>
+          <div role="listitem"><span>Status</span><strong>Design · Phase 2 of 7</strong></div>
+          <div role="listitem"><span>Updated</span><strong>2026-12-14</strong></div>
+          <div role="listitem"><span>Repository</span><strong><a href="https://github.com/AbhinavSingh1176/openttv" target="_blank" rel="noopener noreferrer">GitHub ↗</a></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="spec-title">
+      <header class="section-head">
+        <span class="sec-no mono">01</span>
+        <h2 id="spec-title">Specifications</h2>
+      </header>
+      <table class="cap-table">
+        <tr><th class="mono">Method</th><td>OCP Single-Phase Direct-to-Chip Cold Plate Test Specification v1.0.0 (2026)</td></tr>
+        <tr><th class="mono">Test vehicle</th><td>C110 copper: a 25.4 × 25.4 mm contact face (flatness 0.02 mm, Ra 0.8) on a 40 mm neck and a 50 × 50 × 30 mm base</td></tr>
+        <tr><th class="mono">Heat load</th><td>Up to 250 W from four Ø6 mm cartridge heaters; resistance tests at 150 W</td></tr>
+        <tr><th class="mono">Metering</th><td>Four Type K thermocouples in Ø1.2 mm holes, 6.35 mm apart, each read by a MAX31856. Heat flow by Fourier's law; face temperature by extrapolating the fit</td></tr>
+        <tr><th class="mono">Coolant</th><td>Water with inhibitor at a 45 ± 2 °C inlet (36 °C for the comparison with Hoang's data); thermal runs at 0.75, 1.0, 1.5 and 2.0 L/min</td></tr>
+        <tr><th class="mono">Clamp</th><td>Adjustable, about 15 to 50 psi on the face</td></tr>
+        <tr><th class="mono">Reference</th><td>Hoang et al. (2022) pin-fin plate: AlSi10Mg printed by SLM, 625 pins of Ø0.5 mm, 2 mm tall, with two thermocouple grooves in the base</td></tr>
+        <tr><th class="mono">Safety</th><td>A thermal cutoff (KSD301) and an E-stop drop a DC-rated relay ahead of the heater SSR</td></tr>
+        <tr><th class="mono">Targets</th><td>R uncertainty ±10% or better at 150 W; three remounts within 5%</td></tr>
+        <tr><th class="mono">Budget</th><td>$800 to $1,350 at list prices; lean target about $400 to $600</td></tr>
+        <tr><th class="mono">Sponsor</th><td>PCBWay Future Innovators Program</td></tr>
+        <tr><th class="mono">License</th><td>Code MIT · hardware CERN-OHL-P v2 (planned) · data CC BY 4.0</td></tr>
+      </table>
+    </section>
+
+    <section class="section" aria-labelledby="model-title">
+      <header class="section-head">
+        <span class="sec-no mono">02</span>
+        <h2 id="model-title">Model</h2>
+      </header>
+      <p class="section-note">Version 0 of the copper test vehicle and the reference plate, converted from the STEP files in the repository. The 3D views load only when you ask for them.</p>
+      <div class="model-grid">
+        <figure class="model-figure">
+          <div class="model-stage">
+            <img src="images/projects/openttv/ttv-v0.jpg" alt="Copper thermal test vehicle v0: 25.4 mm neck with four thermocouple holes on a heater base" data-model="models/openttv-ttv-v0.glb" data-orbit="125deg 60deg auto" width="1600" height="1000" loading="lazy">
+            <button class="model-chip model-load mono" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg><span>Rotate in 3D · 33 KB</span></button>
+          </div>
+          <figcaption>Copper test vehicle v0. The four Ø1.2 mm holes on the neck carry the thermocouples; the bores in the base take the cartridge heaters. <a href="https://github.com/AbhinavSingh1176/openttv/blob/main/02_ttv/cad/ttv_copper_v0.STEP" target="_blank" rel="noopener noreferrer">STEP ↗</a></figcaption>
+        </figure>
+        <figure class="model-figure">
+          <div class="model-stage">
+            <img src="images/projects/openttv/reference-plate.jpg" alt="Reference cold plate after Hoang et al. (2022): 625 pins of 0.5 mm on a 45 mm base" data-model="models/openttv-reference-plate.glb" data-orbit="30deg 58deg 80%" width="1600" height="1000" loading="lazy">
+            <button class="model-chip model-load mono" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg><span>Rotate in 3D · 1.0 MB</span></button>
+          </div>
+          <figcaption>Reference plate after Hoang et al. (2022): 625 pins of Ø0.5 × 2 mm, to be printed in AlSi10Mg. Modeled from the paper; geometry credit to its authors. <a href="https://github.com/AbhinavSingh1176/openttv/blob/main/03_cfd/reference_plate/hoang_plate_0p5mm.STEP" target="_blank" rel="noopener noreferrer">STEP ↗</a></figcaption>
+        </figure>
+      </div>
+      <figure class="model-figure drawing-figure figure-set">
+        <img src="images/projects/openttv/ttv-v0-drawing.png" alt="Machining drawing of the copper test vehicle v0, with thermocouple and heater hole callouts, contact face flatness and notes" width="2000" height="1414" loading="lazy">
+        <figcaption>Machining drawing, v0 (A3, third-angle projection). <a href="https://github.com/AbhinavSingh1176/openttv/blob/main/02_ttv/cad/ttv_copper_v0_drawing.pdf" target="_blank" rel="noopener noreferrer">PDF ↗</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="hf-title">
+      <header class="section-head">
+        <span class="sec-no mono">03</span>
+        <h2 id="hf-title">How the test vehicle measures heat</h2>
+      </header>
+      <p class="section-lede">
+        The copper neck is its own heat-flux meter. Heat from the cartridge heaters
+        flows up the neck into the cold plate, and four thermocouples 6.35&nbsp;mm
+        apart read the temperature along the way. Fourier's law turns the slope into
+        heat flow (Q&nbsp;=&nbsp;kA&nbsp;dT/dx); extending the fitted line to the
+        contact face gives the face temperature. The plate's thermal resistance is
+        R&nbsp;=&nbsp;(T<sub>face</sub>&nbsp;−&nbsp;T<sub>inlet</sub>)&nbsp;/&nbsp;Q.
+      </p>
+      <figure class="hf" id="heatflow">
+        <div class="hf-controls">
+          <div class="hf-control">
+            <label for="hf-power" class="mono">Heater power</label>
+            <div class="hf-row">
+              <input type="range" id="hf-power" min="25" max="250" step="5" value="150">
+              <output id="hf-power-out" for="hf-power" class="mono">150 W</output>
+            </div>
+          </div>
+          <div class="hf-control">
+            <label for="hf-r" class="mono">Plate resistance R</label>
+            <div class="hf-row">
+              <input type="range" id="hf-r" min="0.05" max="0.2" step="0.005" value="0.1">
+              <output id="hf-r-out" for="hf-r" class="mono">0.100 K/W</output>
+            </div>
+          </div>
+          <fieldset class="hf-control hf-sensors">
+            <legend class="mono">Uncertainty per sensor</legend>
+            <div class="hf-seg">
+              <label><input type="radio" name="hf-u" value="0.1"><span>±0.1</span></label>
+              <label><input type="radio" name="hf-u" value="0.2" checked><span>±0.2</span></label>
+              <label><input type="radio" name="hf-u" value="0.5"><span>±0.5</span></label>
+              <label><input type="radio" name="hf-u" value="1"><span>±1.0 °C</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="hf-hint">
+          ±0.2&nbsp;°C is the requirement after calibration; uncalibrated probes
+          manage about ±1&nbsp;°C (Type K special limits are ±1.1&nbsp;°C). Hoang's
+          0.5&nbsp;mm plate measures 0.13&nbsp;K/W at 1&nbsp;L/min and
+          0.10&nbsp;K/W at 2&nbsp;L/min.
+        </p>
+        <div class="hf-plot">
+          <div class="hf-tip mono" role="status" hidden><strong></strong><span></span></div>
+          <noscript><p class="hf-hint">This figure needs JavaScript. At 150 W with ±0.2 °C thermocouples, R is known to ±3.6%.</p></noscript>
+        </div>
+        <dl class="hf-out">
+          <div><dt>Heat flux at the face</dt><dd data-out="flux">23.3 W/cm²</dd></div>
+          <div><dt>Gradient in the neck</dt><dd data-out="grad">0.596 °C/mm</dd></div>
+          <div><dt>Heat-flow uncertainty</dt><dd data-out="uq">±2.4%</dd></div>
+          <div><dt>Face temperature</dt><dd data-out="face">60.0 ± 0.20 °C</dd></div>
+          <div><dt>R uncertainty</dt><dd data-out="ur">±3.6%</dd></div>
+          <div><dt>Lowest power for ±10%</dt><dd data-out="qmin">54 W</dd></div>
+        </dl>
+        <p class="hf-take" data-out="take" aria-live="polite">With ±0.2 °C thermocouples, R stays within ±10% at any power above 54 W.</p>
+        <details class="hf-table">
+          <summary class="mono">Table view</summary>
+          <table>
+            <thead><tr><th scope="col">Point</th><th scope="col">Depth</th><th scope="col">Expected</th><th scope="col">Uncertainty</th></tr></thead>
+            <tbody data-out="rows"></tbody>
+          </table>
+        </details>
+        <figcaption class="hf-note">
+          Design-stage estimate from the drawing's sensor depths, k&nbsp;=&nbsp;390&nbsp;W/m·K
+          and a 45&nbsp;°C inlet: expected readings, not measured data. Sensor errors are
+          taken as independent, and the propagation is linear, so R's uncertainty carries
+          the same confidence level as the sensor figure. Not included: copper conductivity,
+          probe position in the holes, heat lost through the insulation, and inlet probe error.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="phase-title">
+      <header class="section-head">
+        <span class="sec-no mono">04</span>
+        <h2 id="phase-title">Phase plan</h2>
+      </header>
+      <p class="section-note">Phases overlap on purpose: reading continues while the test vehicle is designed, and simulation runs while parts ship.</p>
+      <ol class="phase-list">
+        <li class="live"><span class="mono">1</span><div><h3>Learn and lock</h3><p>Read the literature, ask the authors and vendors, lock the numbers. <span class="phase-when mono">Oct 12 – Dec 6</span></p></div><span class="phase-state mono">In progress</span></li>
+        <li class="live"><span class="mono">2</span><div><h3>Design the test vehicle</h3><p>Hand calculations, CAD, an Ansys check, then order the copper and the plates. <span class="phase-when mono">Oct 19 – Dec 13</span></p></div><span class="phase-state mono">In progress</span></li>
+        <li><span class="mono">3</span><div><h3>Simulate the reference plate</h3><p>Fluent model of Hoang's plate with a mesh study; design the manifold. <span class="phase-when mono">Dec 7 – Jan 17</span></p></div><span class="phase-state mono">Queued</span></li>
+        <li><span class="mono">4</span><div><h3>Build and calibrate the rig</h3><p>Flow loop, safety chain, logger, and thermocouple calibration. <span class="phase-when mono">Dec 14 – Jan 31</span></p></div><span class="phase-state mono">Queued</span></li>
+        <li><span class="mono">5</span><div><h3>Validate</h3><p>Reproduce Hoang et al., then measure what clamp pressure, paste and the surface-temperature method do to R. <span class="phase-when mono">Feb 2027</span></p></div><span class="phase-state mono">Queued</span></li>
+        <li><span class="mono">6</span><div><h3>Release v1.0</h3><p>Build guide, test procedure, and report. <span class="phase-when mono">Mar 2027</span></p></div><span class="phase-state mono">Queued</span></li>
+        <li><span class="mono">7</span><div><h3>Blind test of my own plate (v1.1)</h3><p>A graded pin-fin plate, with the CFD prediction committed before the test. <span class="phase-when mono">Mar 29 – May 16</span></p></div><span class="phase-state mono">Queued</span></li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="log-title">
+      <header class="section-head">
+        <span class="sec-no mono">05</span>
+        <h2 id="log-title">Log</h2>
+      </header>
+      <ul class="log-list">
+        <li><time class="mono" datetime="2026-12-09">2026-12-09</time><span>Copper test vehicle v0: CAD and machining drawing. Rig parts list and a dry-run plan for the heater safety chain.</span></li>
+        <li><time class="mono" datetime="2026-11-21">2026-11-21</time><span>Added two thermocouple grooves to the reference plate's base, as PCBWay's engineer recommended, so R can also be reported base to inlet the way Hoang did.</span></li>
+        <li><time class="mono" datetime="2026-11-16">2026-11-16</time><span>Accepted into PCBWay's Future Innovators Program: two printed reference plates, and the copper block once it is quoted.</span></li>
+        <li><time class="mono" datetime="2026-11-11">2026-11-11</time><span>Modeled the full 625-pin reference plate; sent the open questions to the paper's authors and to the print vendors.</span></li>
+        <li><time class="mono" datetime="2026-10-25">2026-10-25</time><span>Designed a 25-pin test coupon and collected quotes for printing AlSi10Mg pins down to 0.5 mm.</span></li>
+        <li><time class="mono" datetime="2026-10-12">2026-10-12</time><span>Rescoped the project as OpenTTV: brief, requirements, and a reading log.</span></li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="ref-title">
+      <header class="section-head">
+        <span class="sec-no mono">06</span>
+        <h2 id="ref-title">References</h2>
+      </header>
+      <ol class="ref-list">
+        <li>Open Compute Project. <em>Single-Phase Direct-to-Chip Cold Plate Test Specification</em>, v1.0.0, 2026. <a href="https://www.opencompute.org/wp-content/uploads/2026/10/OCP-Cold-Plate-Test-Specification-V1.0.0.pdf" target="_blank" rel="noopener noreferrer">PDF ↗</a></li>
+        <li>Hoang et al. "Design and thermal analysis of a 3D printed impingement pin fin cold plate." IEEE CPMT, 2022. Binghamton University and IBM. <a href="https://par.nsf.gov/servlets/purl/10338738" target="_blank" rel="noopener noreferrer">NSF PAR ↗</a></li>
+        <li>Martinez, Caceres, Ortega. "Development of a thermal metrology standard for cold plate thermal resistance." <em>Journal of Electronic Packaging</em>, 2024. Villanova University. <a href="https://par.nsf.gov/servlets/purl/10537555" target="_blank" rel="noopener noreferrer">NSF PAR ↗</a></li>
+        <li>Ortega et al. "Development of thermal metrology standards for single-phase liquid cold plates." InterPACK, 2023. Villanova University and NVIDIA. <a href="https://par.nsf.gov/servlets/purl/10537563" target="_blank" rel="noopener noreferrer">NSF PAR ↗</a></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="title-block title-block-footer">
+      <div><span>Doc</span><strong>OTV-001</strong></div>
+      <div><span>Rev</span><strong>0.1</strong></div>
+      <div><span>Updated</span><strong>2026-12-14</strong></div>
+      <div><span>Portfolio</span><strong><a href="index.html">Home ↗</a></strong></div>
+      <div><span>©</span><strong data-year>2026</strong></div>
+    </div>
+  </footer>
+
+  <!-- Shared lightbox (the drawing opens here). -->
+  <dialog class="lightbox" id="lightbox">
+    <button class="lightbox-close mono" aria-label="Close">Close ×</button>
+    <img src="" alt="" decoding="async">
+    <div class="lightbox-bar">
+      <figcaption class="mono"></figcaption>
+      <div class="lightbox-nav">
+        <button class="lightbox-prev mono" type="button" aria-label="Previous image">‹ Prev</button>
+        <button class="lightbox-next mono" type="button" aria-label="Next image">Next ›</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+  <script src="openttv.js" defer></script>
+</body>
+</html>

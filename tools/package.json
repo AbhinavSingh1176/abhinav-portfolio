@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-tools",
+  "private": true,
+  "description": "Dev-only helpers for the portfolio: STEP to GLB conversion and poster renders. Nothing here is served to visitors.",
+  "type": "module",
+  "scripts": {
+    "step2glb": "node step2glb.mjs",
+    "poster": "node render-poster.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@google/model-viewer": "4.4.0",
+    "occt-import-js": "0.0.23"
+  }
+}

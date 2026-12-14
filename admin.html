@@ -162,13 +162,18 @@
     <input type="text" id="projImgAlt" placeholder="4P4S battery module with thermocouple harness">
     <label for="projImgFb">Fallback / placeholder label</label>
     <input type="text" id="projImgFb" placeholder="BAT-001&lt;br&gt;module prototype">
-    <label for="projViews">Extra views — one per line: path | alt text</label>
+    <label for="projModel">3D model for the main image (optional .glb; adds a "3D model" button)</label>
+    <input type="text" id="projModel" placeholder="models/battery-module.glb">
+    <label for="projOrbit">3D starting view (optional camera orbit; match the still)</label>
+    <input type="text" id="projOrbit" placeholder="125deg 60deg auto">
+    <label for="projViews">Extra views — one per line: path | alt text | 3D model (optional) | orbit (optional)</label>
     <textarea id="projViews" rows="3" placeholder="images/projects/battery-module/teardown.jpg | Production EV module teardown"></textarea>
     <label for="projSpecs">Spec table — one row per line: LABEL | value</label>
     <textarea id="projSpecs" rows="5" placeholder="CELLS | 4P4S, 21700 cylindrical
 SENSING | 8× T-type thermocouples, embedded"></textarea>
-    <label for="projRepo">Repo / external link (optional)</label>
-    <input type="text" id="projRepo" placeholder="https://github.com/AbhinavSingh1176/…">
+    <label for="projLinks">Links under the card — one per line: label | URL (external links open in a new tab)</label>
+    <textarea id="projLinks" rows="2" placeholder="Build log → | openttv.html
+GitHub ↗ | https://github.com/AbhinavSingh1176/…"></textarea>
     <div class="row">
       <button onclick="saveCard()">Commit card</button>
       <button class="ghost" onclick="resetCardForm()">Clear form</button>
@@ -211,7 +216,6 @@ SENSING | 8× T-type thermocouples, embedded"></textarea>
 
   const $ = (id) => document.getElementById(id);
   const today = () => new Date().toISOString().slice(0, 10);
-  $("logDate").value = today();
 
   // ---------- token ----------
   const token = () => localStorage.getItem(KEY) || "";
@@ -329,40 +333,65 @@ SENSING | 8× T-type thermocouples, embedded"></textarea>
   const CARD_RE = /<article class="case">[\s\S]*?<\/article>/g;
   let cardCache = null; // { html, sha, blocks }
 
+  // Attributes the form doesn't show (image size, view fallbacks) are kept
+  // by image path, so editing a card never strips them.
   function parseCard(block) {
     const a = new DOMParser().parseFromString(block, "text/html").querySelector("article");
     const img = a.querySelector(".case-media > img");
     const ph = a.querySelector(".case-media > .media-placeholder");
+    const viewImgs = [...a.querySelectorAll(".views-grid img")];
     const metaSpans = [...a.querySelectorAll(".case-meta > span")];
     const dates = metaSpans.find((s) => !s.classList.contains("balloon") && !s.classList.contains("status"));
+    const attr = (el, name) => el?.getAttribute(name) || "";
+    const keep = {};
+    [img, ...viewImgs].forEach((el) => {
+      if (el) keep[attr(el, "src")] = { w: attr(el, "width"), h: attr(el, "height"), fb: attr(el, "data-fallback") };
+    });
     return {
       balloon: (a.querySelector(".balloon")?.textContent || "").trim(),
       live: !!a.querySelector(".status-live"),
       dates: (dates?.textContent || "").trim(),
       title: a.querySelector("h3")?.innerHTML.trim() || "",
-      desc: (a.querySelector(".case-body > p:not(.case-meta)")?.innerHTML || "").replace(/\s+/g, " ").trim(),
+      desc: (a.querySelector(".case-body > p:not(.case-meta):not(.case-links)")?.innerHTML || "").replace(/\s+/g, " ").trim(),
       result: (a.querySelector(".case-result")?.innerHTML || "").replace(/<span class="mono">[^<]*<\/span>/, "").replace(/\s+/g, " ").trim(),
-      img: img?.getAttribute("src") || "",
-      alt: img?.getAttribute("alt") || "",
-      fb: img?.getAttribute("data-fallback") || ph?.innerHTML.trim() || "",
-      views: [...a.querySelectorAll(".views-grid img")].map(
-        (v) => `${v.getAttribute("src")} | ${v.getAttribute("alt")}`
-      ),
+      img: attr(img, "src"),
+      alt: attr(img, "alt"),
+      fb: attr(img, "data-fallback") || ph?.innerHTML.trim() || "",
+      model: attr(img, "data-model"),
+      orbit: attr(img, "data-orbit"),
+      views: viewImgs.map((v) => {
+        const parts = [attr(v, "src"), attr(v, "alt"), attr(v, "data-model"), attr(v, "data-orbit")];
+        while (parts.length > 2 && !parts[parts.length - 1]) parts.pop();
+        return parts.join(" | ");
+      }),
       specs: [...a.querySelectorAll(".spec-table tr")].map(
         (tr) => `${tr.querySelector("th")?.innerHTML.trim()} | ${tr.querySelector("td")?.innerHTML.replace(/\s+/g, " ").trim()}`
       ),
       dark: !!a.querySelector(".case-media.media-dark"),
-      repo: a.querySelector(".case-link, .case-body > p > a[target]")?.getAttribute("href") || "",
+      links: [...a.querySelectorAll(".case-links a")].map((l) => `${l.innerHTML.trim()} | ${attr(l, "href")}`),
+      keep,
     };
   }
 
+  // One figure image, attributes in the order the hand-written cards use.
+  function imgTag(src, alt, fb, model, orbit, keep) {
+    const k = keep[src] || {};
+    let tag = `<img src="${src}" alt="${alt}" data-fallback="${fb}"`;
+    if (model) tag += ` data-model="${model}"`;
+    if (model && orbit) tag += ` data-orbit="${orbit}"`;
+    tag += ` loading="lazy"`;
+    if (k.w && k.h) tag += ` width="${k.w}" height="${k.h}"`;
+    return tag + ">";
+  }
+
   function buildCard(f) {
+    const keep = f.keep || {};
     const views = f.views.map((line) => {
-      const [src, alt = ""] = line.split("|").map((s) => s.trim());
-      return `              <img src="${src}" alt="${alt}" data-fallback="${alt.toUpperCase()}" loading="lazy">`;
+      const [src, alt = "", model = "", orbit = ""] = line.split("|").map((s) => s.trim());
+      return `            ${imgTag(src, alt, keep[src]?.fb || alt.toUpperCase(), model, orbit, keep)}`;
     });
     const media = f.img
-      ? `<img src="${f.img}" alt="${f.alt}" data-fallback="${f.fb}" loading="lazy">`
+      ? imgTag(f.img, f.alt, f.fb, f.model, f.orbit, keep)
       : `<div class="media-placeholder mono">${f.fb}</div>`;
     const more = views.length
       ? `\n          <div class="views-grid">\n${views.join("\n")}\n          </div>`
@@ -379,12 +408,19 @@ SENSING | 8× T-type thermocouples, embedded"></textarea>
     const table = specs.length
       ? `\n          <table class="spec-table">\n${specs.join("\n")}\n          </table>`
       : "";
+    // A live project's headline line is where it stands, not a result yet.
     const result = f.result
-      ? `\n          <div class="case-result"><span class="mono">Result</span> ${f.result}</div>`
+      ? `\n          <div class="case-result"><span class="mono">${f.live ? "Status" : "Result"}</span> ${f.result}</div>`
       : "";
-    const repo = f.repo
-      ? `\n          <p><a href="${f.repo}" target="_blank" rel="noopener noreferrer">Project repository ↗</a></p>`
-      : "";
+    const links = (f.links || []).map((line) => {
+      const i = line.lastIndexOf("|");
+      const label = (i < 0 ? line : line.slice(0, i)).trim();
+      const href = (i < 0 ? "" : line.slice(i + 1)).trim();
+      if (!href) return "";
+      const ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `<a href="${href}"${ext}>${label || href}</a>`;
+    }).filter(Boolean);
+    const linkRow = links.length ? `\n          <p class="case-links">${links.join("")}</p>` : "";
     return `<article class="case">
         <div class="case-media${f.dark ? " media-dark" : ""}">
           ${media}${more}
@@ -394,7 +430,7 @@ SENSING | 8× T-type thermocouples, embedded"></textarea>
           <h3>${f.title}</h3>${result}
           <p>
             ${f.desc}
-          </p>${table}${repo}
+          </p>${table}${linkRow}
         </div>
       </article>`;
   }
@@ -433,14 +469,16 @@ SENSING | 8× T-type thermocouples, embedded"></textarea>
     $("projImg").value = c.img;
     $("projImgAlt").value = c.alt;
     $("projImgFb").value = c.fb;
+    $("projModel").value = c.model;
+    $("projOrbit").value = c.orbit;
     $("projViews").value = c.views.join("\n");
     $("projSpecs").value = c.specs.join("\n");
-    $("projRepo").value = c.repo;
+    $("projLinks").value = c.links.join("\n");
   });
 
   function resetCardForm(keepSelect) {
     ["projTitle", "projDates", "projDesc", "projResult", "projImg", "projImgAlt", "projImgFb",
-     "projViews", "projSpecs", "projRepo"].forEach((id) => ($(id).value = ""));
+     "projModel", "projOrbit", "projViews", "projSpecs", "projLinks"].forEach((id) => ($(id).value = ""));
     $("projStatus").value = "live";
     if (!keepSelect) $("projSelect").value = "-1";
   }
@@ -474,10 +512,13 @@ SENSING | 8× T-type thermocouples, embedded"></textarea>
         img: $("projImg").value.trim(),
         alt: $("projImgAlt").value.trim(),
         fb: $("projImgFb").value.trim(),
+        model: $("projModel").value.trim(),
+        orbit: $("projOrbit").value.trim(),
         views: lines("projViews"),
         specs: lines("projSpecs"),
-        repo: $("projRepo").value.trim(),
+        links: lines("projLinks"),
         dark: editing ? parseCard(cardCache.blocks[i]).dark : false,
+        keep: editing ? parseCard(cardCache.blocks[i]).keep : {},
       });
       let updated;
       if (editing) {

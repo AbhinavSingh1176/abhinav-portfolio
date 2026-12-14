@@ -17,3 +17,6 @@ abhi website feedback*.txt
 # OS junk
 Thumbs.db
 desktop.ini
+
+# dev-only tool dependencies (tools/package.json)
+node_modules/
